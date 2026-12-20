@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec,amsmath,amssymb,graphicx,geometry,xcolor,fancyhdr,hyperref}
+\geometry{paperwidth=164mm,paperheight=235mm,left=14mm,right=14mm,top=16mm,bottom=16mm,headheight=16pt,headsep=9pt,footskip=24pt}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\newfontfamily\latin{Latin Modern Roman}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\definecolor{ink}{HTML}{162D42}\definecolor{jade}{HTML}{086F69}
+\definecolor{muted}{HTML}{536877}\definecolor{gold}{HTML}{B74A20}
+\definecolor{light}{HTML}{EAF5F2}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,pdftitle={固定层里的素数有多少},pdfauthor={小汤圆，ChatGPT 辅助}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{jade}\bfseries 研究草稿\enspace /\enspace 固定层的计数}
+\fancyhead[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}2026/12/20}
+\fancyfoot[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}小汤圆提出问题\quad ChatGPT（小团子）协助推导与整理}
+\fancyfoot[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\sect}[2]{\pdfbookmark[1]{#2}{s#1}\noindent{\sffamily\bfseries\fontsize{17}{22}\selectfont\color{jade}#1\enspace\color{ink}#2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{jade}#1\par}\nobreak}
+\newcommand{\note}[1]{\par{\fontsize{9.6}{14.5}\selectfont\sffamily\color{muted}#1\par}}
+\newcommand{\hi}[1]{{\sffamily\bfseries\color{jade}#1}}
+\newcommand{\refa}{\href{https://arxiv.org/pdf/2612.15815\#page=2}{[1]}}
+\newcommand{\refb}{\href{https://arxiv.org/pdf/2004.04766}{[2]}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\strip}[1]{\par\noindent\begingroup\setlength{\fboxsep}{7pt}\colorbox{light}{\parbox{\dimexpr\linewidth-14pt\relax}{\centering\color{jade}$\displaystyle #1$}}\endgroup\par}
+\raggedbottom
+\begin{document}
+\color{ink}
+\fontsize{10.7}{16.3}\selectfont
+\setlength{\abovedisplayskip}{6.2pt}\setlength{\belowdisplayskip}{6.2pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+
+\providecommand{\lt}{\mathrel{\mathchar"313C}}
+\providecommand{\gt}{\mathrel{\mathchar"313E}}
+\newcommand{\hpage}[1]{\href{https://arxiv.org/pdf/2612.15815v1\#page=#1}{Hughes，第 #1 页}}
+\newcommand{\linkp}[2]{\href{https://arxiv.org/pdf/2612.15815v1\#page=#1}{#2}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cn}{\mathcal C}
+\newcommand{\Zr}{\mathcal R_Z}
+\newcommand{\mnorm}[1]{\lVert #1\rVert_*}
+\newcommand{\sm}{\smallskip}
+\sect{01}{固定一层，能找到多少素数？}
+取一个素数 $p$，用 $\omega(p-1)$ 表示 $p-1$ 的不同素因子个数。把这个数恰好等于 $k$ 的素数放进第 $k$ 层。我们关心的是固定 $k$ 后，当 $x$ 越来越大，区间 $(x,2x]$ 里有多少个这样的素数。
+\[
+ N_k(x)=\#\{x\lt p\le 2x:\ p\text{ 为素数},\ \omega(p-1)=k\}.
+\]
+\sub{两种不同程度的结论}
+\hi{沿用原文的参数不等式。} 只取 Hughes 预印本中与素数有关的那一半估计，允许重新选择精度，可以取 $151$ 个素数区间。这给出第 $153$ 层的候选起点。第 2 页的参数不等式已用 Lean 核验。
+
+\hi{修改证明后的候选结论。} 对每个固定的 $k\ge10$，本文尝试证明
+\strip{N_k(x)\asymp_k\frac{x(\log\log x)^{k-2}}{(\log x)^2}.}
+符号 $\asymp_k$ 表示上下两侧只差正的常数倍，常数可以依赖 $k$。这里没有断言整层的渐近常数。下界仅计入 $p-1$ 没有任何重复素因子的情形，上界则覆盖所有情形。
+
+\sub{为什么要额外加两层？}
+令 $K=k-2$，专找下面这种素数
+\[
+ p=1+2q\,r_1\cdots r_K.
+\]
+其中 $r_i$ 来自互不相交的奇素数区间，$q$ 是远大于所有 $r_i$ 的素数。这样 $2$ 和 $q$ 各贡献一种，恰有 $K+2$ 种。第 10 层对应 $K=8$。
+\sub{从前面的倒数和问题看}
+原来取的是 $k=1,2,4,8,16,\ldots$ 这些层。按候选结论，第 $16$、$32$、$64$ 等层各自有无穷多个素数，但任意固定一层的倒数和仍然收敛。因为在 $x=2^j$ 时，每段的倒数和至多为 $O_k((\log j)^{k-2}/j^2)$，对 $j$ 可求和。
+
+\vfill
+\note{研究草稿 \enspace / \enspace 以 Scott D. Hughes 于 2026/12/09 提交的预印本 \href{https://arxiv.org/abs/2612.15815v1}{arXiv:2612.15815v1} 为基础。页码和公式号均按该版。第 10 层的界来自下文对其证明的改动，部分引理已用 Lean 验证。第 153 层和第 10 层的完整推导均待复核。}
+\newpage
+\sect{02}{先算原文条件允许的起点}
+全文记 $L=\log x$。原文 $K_0$ 是证明里用多少个素数区间的参数。这里用 $K$ 表示选定的区间数。按\linkp{42}{注 39}，有关的充分条件为
+\[
+\begin{gathered}
+ c\ge2,\quad 0\lt\vartheta\lt\tfrac12,\quad
+ 0\lt\kappa\lt\min\{\vartheta,(1-2\vartheta)/3\},\\
+ E_*\gt 2D_*+2C+8,\qquad A_0\gt E_*+1,\qquad
+ K\ge\frac{2E_*+2}{\kappa}.
+\end{gathered}
+\]
+\sub{精度从哪里来？}
+原文式 (2.2) 第二式的目标误差为 $O(xL^{-A})$。第 3 页要数的带权主项约为 $x/L$，故只需 $A\gt1$。取仿射系数 $1$、位移 $\nu=-1$。按\linkp{22}{第 3 节的 Vaughan 恒等式}，只有 $T_3$ 要用定理 28。令 $U=x^{1/5}$，其系数满足
+\[
+ c_U(n)=\sum_{\substack{d\mid n\\d\gt U}}\Lambda(d)
+ \le\log n\le L\qquad(n\le 2x/U).
+\]
+所以可取 $C=1$。在 $mn\asymp x$ 的约束下，每个 $m$ 的二倍区间只配常数个 $n$ 的二倍区间，总共 $O(L)$ 对。平滑分离区间的梅林反演代价为 $O(\log L)$，详见第 4 页。于是 $D_*\gt A+1$ 就足够。
+\sub{代入一组有余量的数}
+\[
+\begin{gathered}
+ c=2,\quad\vartheta=0.2,\quad\kappa=0.1999,\quad C=1,\\
+ A=1.01,\quad D_*=2.02,\quad E_*=14.05,\quad A_0=16 .
+\end{gathered}
+\]
+此时 $2D_*+2C+8=14.04$。$B$ 和 $C_\flat$ 的其余下限可以在 $K$ 确定后满足。
+\strip{K\ge\frac{30.10}{0.1999}=150.575\ldots,\qquad K=151,\quad k=153.}
+这里选 $0.1999$ 是因为 $\kappa$ 要尽可能接近 $1/5$。直线 $\vartheta$ 与 $(1-2\vartheta)/3$ 在 $\vartheta=1/5$ 处相交，二者中较小者在这里取最大值。随后的各项约束允许把 $K$ 换成任何更大的固定整数。
+\vfill
+\note{若保留\linkp{40}{推论 37} 的外层精度 $3$，原证明内部用 $A=5$ 和 $\kappa=0.1$。取 $D_*=6.002,\ E_*=22.01,\ A_0=24$，这组不等式允许 $K=461$，对应第 $463$ 层。$K_0\gt180$ 单独给不出可用的上界。}
+\newpage
+\sect{03}{把目标缩成一个带权比较}
+取 $c=2$。依\linkp{7}{原文第 2 节}，设 $w_i=16^{i-1}L^\kappa$，选取所有满足 $2w_i\le L^\vartheta$ 的区间
+\[
+ \mathcal P_i=\{r\text{ 为素数}: e^{w_i}\lt r\le e^{2w_i}\},\qquad
+ V_i=\sum_{r\in\mathcal P_i}\frac1r=\log 2+o(1).
+\]
+由素数倒数和公式，误差对 $i$ 一致。区间总数为
+\[
+ s=\frac{\vartheta-\kappa}{\log 16}\log L+O(1).
+\]
+任选 $K$ 个区间，指标集记为 $T$。记 $\A_T$ 为从各区间各选一个素数相乘得到的所有 $a$。于是 $a\le\exp(KL^\vartheta)=x^{o(1)}$，且
+\[
+ \sum_{a\in\A_T}\frac1a=\prod_{i\in T}V_i\sim(\log 2)^K .
+\]
+\sub{只考察一种余因子}
+令 $\gamma(h)=\one_{\{h=2q,\ q\ \text{为素数}\}}$，并令 $F_T(N)=\sum_{ah=N,\ a\in\A_T}\gamma(h)$。在 $N\asymp x$ 时，$q$ 是唯一最大的素因子，从而 $F_T(N)\le1$。不同指标集 $T$ 给出的这些数也互不重合。
+
+写 $\Lambda$ 为冯·曼戈尔特函数，即在素数幂 $\ell^j$ 上取 $\log\ell$，其余处为零。取足够大的固定 $B$，并设
+\[
+ w=L^B,\qquad \Lambda_w(n)=\prod_{\ell\le w,\ \ell\ {\rm prime}}
+ \frac{\ell}{\ell-1}\one_{\ell\nmid n}.
+\]
+下面的目标是对所有上述 $T$ 一致地证明
+\strip{\Delta_T=\sum_{x\lt n\le2x}F_T(n-1)(\Lambda(n)-\Lambda_w(n))=o(x/L).}
+\vfill
+\note{第 2 页的参数已经能在 $K\ge151$ 时给出这个比较。第 4 至 7 页改写原文的双线性估计，把 $K$ 降到 $8$。两条路线共用第 8 页的计算。}
+
+\newpage
+\sect{04}{把误差缩到一个双线性和}
+以下取 $\vartheta=0.01,\ \kappa=0.005,\ K\ge8$，固定 $K$ 后令 $x\to\infty$。设 $Z=\exp(L^{1-\kappa})$，以 $\Zr(m)$ 表示 $m$ 没有不超过 $Z$ 的素因子的指示函数。原文 \linkp{22}{第 22--23 页} 对式 (2.2) 第二式的分解给出
+\[
+ \Delta_T=T_3+O_K(xL^{-A}),\qquad A=1.01,
+\]
+\[
+ T_3=\sum_{\substack{m,n\gt U\\x\lt mn\le2x}}
+ \mu(m)\Zr(m)c_U(n)\Zr(n) F_T(mn-1).
+\]
+这里 $\mu$ 为莫比乌斯函数。具体地，原文的 $T_1-T_2$ 与 $\Lambda_w$ 的比较只用第 3 节的第一类估计，取 $B$ 足够大即可。$F_T$ 正是式 (2.1) 的特例，且在支撑上 $mn$ 为奇数。我们保留这一部分的证明。
+
+\sub{每个二倍区间要省多少？}
+把 $m,n$ 分到 $(M,2M]$ 和 $(N',2N']$，端点可截短。记 $X=MN'\asymp x$。条件 $x\lt mn\le 2x$ 可用宽度 $L^{-10}$ 的平滑过渡取代。每个区间对至多涉及 $O(xL^{-10}+M)$ 个边界项，因为每个 $m$ 允许 $O(xL^{-10}/m+1)$ 个 $n$。权重至多 $O(L)$，且 $M\le 2x/U$。
+
+按\linkp{21}{原文第 21--22 页}分部积分，截断至 $|v|\le L^{20}$ 的梅林反演有 $O(\log L)$ 的绝对积分，余项逐项 $O(L^{-10})$。于是只需估计
+\[
+ \sum_{m,n}\alpha_m\beta_n F_T(mn-1),\qquad
+ \begin{cases}
+ \alpha_m=m^{iv}\mu(m)\Zr(m),\\
+ \beta_n=n^{iv}c_U(n)\Zr(n).
+ \end{cases}
+\]
+\sub{还有一个尺度}
+用原文的平滑二倍分割 $\psi_0(a/Y)$ 把 $a$ 分组，记每组的和为 $T_Y$。明确写成
+\[
+ B_Y(h)=\sum_{a\in\A_T}\psi_0(a/Y)
+ \sum_{mn=ah+1}\alpha_m\beta_n,\quad T_Y=\sum_h\gamma(h)B_Y(h).
+\]
+设 $Q_Y=(\prod_{i\in T}V_i^{-2})\sum_h|B_Y(h)|^2$，归一化因子只影响依赖 $K$ 的常数。第 5 至 7 页要估计的正是这个平方和。因 $\log a\le K L^{0.01}$，共有 $O_K(L^{0.01})$ 组。若每组为 $O_K(xL^{-2.095})$，连同 $O(L)$ 个区间对和梅林反演便得
+\strip{T_3\ll_K x L^{1+0.01-2.095}\log L=o(x/L).}
+\newpage
+\sect{05}{路径计数只需选一次网格点}
+\hi{这里开始改动原证明。} 沿用\linkp{23}{定理 24} 中自由的两个整数参数，在\linkp{29}{第 8 节}改选
+\[
+ J=\lfloor L^{0.95}\rfloor,\qquad R=\lceil L^{0.97}\rceil,\qquad A_0=5.
+\]
+每个状态的列表 $G$ 在每个所选区间含 $J+1$ 个素数。相邻两表在每个区间只换一个素数。$D$ 为共有素数之积，$d_0\le D\lt 2d_0$。有
+\[
+ \log(d_0Y)=O_K(J L^{0.01})=O_K(L^{0.96})=o(R).
+\]
+长度至多 $2R$ 的路径至多用 $K(J+1+2R)$ 个素数，乘积的对数为 $O_K(L^{0.98})=o(L)$。原文 (U3) 对路径总量的粗估在新参数下失效，需要替换。
+
+\sub{只数可能有贡献的路径}
+在\linkp{33}{引理 32} 的 (8.8)、(8.9) 中，参数域 $\mathcal V(\mathfrak p)$ 为空的路径两边均为零。对其余非零权路径，所有位置 $z_j$ 均为互素整数向量，长度至多 $P=C_{\rm pos}R d_0Y$。存在同一个 $r\in[0,1)$，使全程
+\[
+ 1/16\le\tau_r(z_j)=(z_j)_1-\nu r(z_j)_2\le16,\qquad \nu=-1 .
+\]
+给 $r$ 取间距至多 $1/(64P)$ 的网格。每条路径选一个近邻 $r'$，全程就有 $1/32\le\tau_{r'}(z_j)\le17$。
+
+相邻两表确定后，$\det(z_j,z_{j+1})=Dt$，其中 $|t|\ll Y$。给定 $z_j$ 和行列式，所有下一位置之差都是 $z_j$ 的整数倍，因 $z_j$ 互素。对这些位置施加 $\tau_{r'}$ 的上下界，只剩 $O(1)$ 种选择。转置的边同理。
+
+\sub{数清每一步的代价}
+网格有 $O(P)$ 点。初表至多 $\exp(O_K(J L^{0.01}))$ 种。每步至多 $(J+1)^K\exp(K L^{0.01})$ 种，再乘 $O(Y)$ 个行列式选择。归一化因子 $C_*^2$ 的对数为 $O_K(J\log(J+1))$，每步核至多为 $O_K(1)$。故含权的路径总量至多
+\strip{\exp\!\left(O_K\big((J+R)(L^{0.01}+\log L)\big)\right)=x^{o(1)}.}
+\newpage
+\sect{06}{从路径总量到矩估计}
+\sub{逐一核对参数变更}
+以下沿用原文 (U1)、(U4)、(U5)，仍需核对其统一性。结合 (U2)、(U3) 的估计，注意 $R\log L=o(L)$。每条路径的素数乘积和坐标均为 $x^{o(1)}$，判别条件涉及的省略乘积至多 $(J+1)^K$ 个，每个区间中的素数不超过 $\exp(L^{0.01})$。故\linkp{34}{第 34 页}的边界分割代价仍为 $x^{o(1)}$，对每条路径的误差 $x^{-1/3600+o(1)}$ 可对上一页的总量求和。单边的坏状态估计也一样。
+
+令 $f=\exp(L^{0.005})$。原文 (8.5) 用到的 $(J+1)^K$ 现在为 $O_K(L^{0.95K})=o(f^{1/30})$。在第二个坏状态条件中，$K\log(J+1)=o(w_i)$。第 36 页的重复抽取概率改用 $O_K(L^{1.90}/f)$。这些误差仍比 $L$ 的任意固定负次幂小。
+
+\sub{八个区间的指数余量有多少？}
+在\linkp{24}{定理 24 的式 (4.5)}中取其参数 $C=1$。此处 $R\le L$、$f\ge L^{4K+1}$，而 $R(J+1)^{-K}\le1$。矩的 $2R$ 次方根受控于
+\[
+ L^{\vartheta-A_0}
+ +\left(\frac R{(J+1)^K}\right)^{1/2}
+ +L^{K+3A_0+1} f^{-1/20}.
+\]
+三项中第一项是 $L^{-4.99}$，第三项可忽略。中间一项满足
+\strip{\left(\frac R{(J+1)^K}\right)^{1/2}\ll
+ L^{(0.97-0.95K)/2}\le L^{-3.315}.}
+因而可留出余量，取 $E_*=3.2$。按\linkp{35}{第 35 页}从引理 32 到 (8.10) 的论证，记 $\mathcal D$ 为原文限制在好状态上的矩阵，便得
+\[
+ C_*^2\operatorname{tr}((\mathcal D\mathcal D^*)^R)
+ \ll_K d_0YX L^{-2RE_*}.
+\]
+这里 $L^{-2RE_*}=x^{-o(1)}$，所以引理 32 中负幂级的误差足够小。
+\sub{第九层卡在哪里？}
+如果用 $K=7$，同一组参数只给出 $(0.95\times7-0.97)/2=2.84$。下一页的求和要求 $E_*\gt3.03$，这次就过不去了。这个比较只说明当前做法的局限。
+\vfill
+\note{这里按 (8.10) 使用原文的矩界。要把矩界转回双线性和，下一页保留两个支撑条件，重新计算所需的精度。}
+
+\newpage
+\sect{07}{保留稀疏性，算完误差}
+\sub{把尺度放到一起求和}
+原文 (8.3) 的向量记作 $v_d$，其中 $d=d_0$ 取二的幂，$\mnorm{v_d}^2=C_*^2\sum_{P,G}|v_d(P,G)|^2$。此处相位取 $1$，其分量为 $\alpha_{P_1/\prod G}\overline{\beta_{P_2}}$。因 $P_1\in[dYM,16dYM]$，支撑上必有 $dY/2\le\prod G\le16dY$。又有
+\[
+ C_*^2\sum_G\frac1{\prod G}\le1,\qquad
+ C_*^2=\prod_{i\in T}\frac{(J+1)!}{V_i^{J+1}} .
+\]
+第一式来自把互异素数组合扩成有序可重复抽取。令
+\[
+ \eta_d=C_*^2\sum_{G:\,dY/2\le\prod G\le16dY}\frac{1}{\prod G}.
+\]
+每个 $G$ 仅落在常数个尺度，故 $\sum_d\eta_d\ll1$。
+
+两系数都只支撑在无小素因子的整数上。因 $M,N'\gg x^{1/5}$、$Z=x^{o(1)}$，上界筛给出
+\[
+ \sum_m|\alpha_m|^2\ll M/\log Z,\qquad
+ \sum_n|\beta_n|^2\ll N'L^2/\log Z.
+\]
+按\linkp{32}{式 (8.4)}，固定 $G$ 后放宽互素条件，由此有 $\mnorm{v_d}^2\ll dYX L^{0.01}\eta_d$。在\linkp{35}{式 (8.11) 前}保留端点范数，记 $\rho=1/(2R)$，得
+\[
+ |\langle v_d,\mathcal Dv_d\rangle_*|
+ \ll_K(\mnorm{v_d}^2)^{1-\rho}
+ (dYX L^{2-2RE_*})^\rho.
+\]
+这是原文的区间分割和 Hölder 不等式。每段的状态数至多 $O_K(dY L^{O_K(J)})$，取 $\rho$ 次幂后有界。除以 $d$ 求和，$\sum_d\eta_d^{1-\rho}\ll(\#\{d\})^\rho\ll1$，故合计 $\ll_K XY L^{0.01-3.2}$。
+
+\sub{余因子还省下一次平方根}
+由 (8.1)、(8.12) 及主弧估计（\linkp{36}{第 36--37 页}，可取 $D_*=3$），得第 4 页的平方和 $Q_Y\ll_K XY L^{-3.19}$。其余误差含 $f$ 的负幂或 $x$ 的负幂。因 $h=2q\ll x/Y$，可选 $h$ 仅 $O(x/(YL))$ 个。第 30 页的柯西不等式于是给出
+\strip{|T_Y|^2\ll_K\frac{x}{YL}Q_Y\ll_K x^2 L^{-4.19}.}
+这正是第 4 页要求的 $|T_Y|\ll_K xL^{-2.095}$。
+\newpage
+\sect{08}{从带权比较回到素数个数}
+\sub{每组选定区间贡献多少？}
+固定 $a\in\A_T$。取素数 $q$ 使 $x\lt2aq+1\le2x$，区间内素数个数渐近于 $x/(2aL)$。所有 $a$ 的素因子都大于 $w$。每个奇素数 $\ell\le w$ 恰排除 $q$ 的一个非零剩余类。于是
+\[
+ \sum_q\Lambda_w(2aq+1)\sim\frac{x}{2aL}
+ \prod_{\ell\le w}\frac{\ell}{\ell-1}
+ \prod_{2\lt\ell\le w}\left(1-\frac1{\ell-1}\right)
+ \sim\mathcal C_2\frac{x}{aL},
+\]
+其中 $\mathcal C_2=\prod_{\ell\gt2}(1-(\ell-1)^{-2})\gt0$，乘积均遍历素数。
+
+为说明一致性，用相邻奇偶阶的容斥上下界，阶数取 $j=\lceil\log L\rceil$ 及 $j+1$。模数均不超过 $w^{j+1}=x^{o(1)}$，每个模数只对应一个简化剩余类。由 Bombieri--Vinogradov 定理，计数误差之和为 $O(x/(aL^4))$。主项截断误差相对于未筛的素数总数至多 $(\sum_{2\lt\ell\le w}1/(\ell-1))^j/j!=o(1/\log w)$。乘上 $O(\log w)$ 的权重仍为小量。
+
+由第 3 页的比较及 $F_T\le1$，去掉高次素数幂至多花费 $O(\sqrt{x}L^2)$。再除以 $L+O(1)$，每个 $T$ 的素数个数便渐近于 $\mathcal C_2(\log 2)^Kx/L^2$。把 $\binom{s}{K}$ 个互不重叠的集合相加，得到第 1 页的下界。更精确地，所选子集的计数渐近于
+\[
+ \frac{\mathcal C_2}{K!}
+ \left(\frac{(\vartheta-\kappa)\log2}{\log16}\right)^K
+ \frac{x(\log L)^K}{L^2}.
+\]
+
+\sub{整层的上界}
+令 $y=(x/2)^{1/k}$。若 $p-1$ 有因子 $\ell^j\ge y$，$j\ge2$，则这些 $p$ 共至多 $O(xy^{-1/2}\log x)$ 个。因为 $[u,2u]$ 中的高次幂最多 $O(\sqrt u\log u)$ 个，对各二倍区间累加倍数计数即可。否则 $p-1$ 的 $k$ 个素数幂中至少一个为素数 $q\ge y$。写 $p=bq+1$，则 $b$ 为偶数，$\omega(b)=k-1$，且 $\log(2x/b)\gg_k L$。两个一次多项式 $q,bq+1$ 的\href{https://www.ford126.web.illinois.edu/wwwpapers/phi_non_div_q.pdf\#page=14}{上界筛}给出 $O_k(x/(\varphi(b)L^2))$ 个 $q$。因 $b/\varphi(b)\le2^{k-1}$，对 $2$ 的幂及 $k-2$ 个奇素数幂分别求倒数和，总计 $\ll_k x(\log L)^{k-2}/L^2$。至此上下界相合。
+\vfill
+\note{参考 \enspace \href{https://arxiv.org/pdf/2612.15815v1}{S. D. Hughes，Two-point Chowla and multiplicative functions at shifted primes}，第 2--4、8、10--11 节。\href{https://kskedlaya.org/ant/chap-bombieri.html}{K. S. Kedlaya，Analytic Number Theory，第 17 章}。上界筛见 Ford、Luca 与 Moree 对欧拉函数值的论文中命题 7 的证明。}
+\end{document}

@@ -1,0 +1,37 @@
+chowla-shifted-primes-lean
+Copyright 2026 Scott D. Hughes
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components included in this repository (all licensed under the Apache
+License, Version 2.0):
+
+1. Bombieri–Vinogradov formalization (`vendor/bv_goldbach/`) and analytic large
+   sieve files (`src/GLs*.lean`):
+   Ported from GoldbachLean (`entries/bombierivinogradov1965`, commit `a135b51`),
+   Copyright 2026 Steve Hubbard, Apache License 2.0 (see `vendor/bv_goldbach/LICENSE`
+   and `vendor/bv_goldbach/NOTICE`). Namespace `LeanLab` is renamed to `LeanLabBV` in
+   `vendor/bv_goldbach/` to avoid constant-name collisions with `src/GLs*.lean`.
+   GoldbachLean includes code ported from:
+   - PrimeNumberTheoremAnd (`https://github.com/AlexKontorovich/PrimeNumberTheoremAnd`,
+     commit `c39a751132c88b6e8080b74c74023fd95b3d8be0`), Copyright the
+     PrimeNumberTheoremAnd project contributors (including Abby J. Goldberg,
+     Mario Carneiro, Heather Macbeth, and Michael Stoll), Apache License 2.0.
+   - `Mathlib.Tactic.LinearCombinationPrime` from Mathlib v4.34.0 (Abby J. Goldberg,
+     Mario Carneiro), Apache License 2.0, retained in
+     `vendor/bv_goldbach/LeanLabBV/PNTPort/StrongPNT/Tactic/LinearCombinationPrime.lean`
+     for Lean/Mathlib v4.35.0 compatibility.
+
+2. Selberg sieve formalization (`src/SS4*.lean`):
+   Adapted from Arend Mellendijk's `selberg-sieve4`
+   (`https://github.com/amellendijk/selberg-sieve4`), as carried by
+   `LeanPool/SelbergSieve4` (commit `63b7965a`), Copyright 2026 Arend Mellendijk,
+   Apache License 2.0.
+
+3. Combinatorial sieve lemmas (`src/FundLemma*.lean`):
+   Includes combinatorial sieve lemmas adapted from Jason Davies,
+   `LeanPool.IwaniecLinearSieve.Rosser` and `Depth` (2026), Apache License 2.0.
+
+External pinned dependency (not vendored):
+- Mathlib (`https://github.com/leanprover-community/mathlib4`), tag `v4.35.0`,
+  commit `56a005855ea17e0b0958f73ec801ae140b0a1679`, Apache License 2.0.

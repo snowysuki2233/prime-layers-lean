@@ -1,0 +1,27 @@
+CountDefs: 51 declarations
+RegDefs: 74 declarations
+DirtyGen: 7 declarations
+DirtyDefs: 81 declarations
+EngineDefs: 23 declarations
+RootDefs: 25 declarations
+RootDecompDefs479: 44 declarations
+RootPathMass479: 1 declarations
+PathMassProof513: 14 declarations
+Proofs.Grid: 48 declarations
+Proofs.Paths: 32 declarations
+Proofs.ActualPaths: 25 declarations
+Proofs.Sparse: 23 declarations
+Proofs.Powers: 6 declarations
+Proofs.Counting: 38 declarations
+Proofs.Bridge: 50 declarations
+Proofs.Domain: 11 declarations
+Proofs.Endpoint: 32 declarations
+Proofs.Weights: 12 declarations
+Proofs.EndpointBudget: 5 declarations
+Proofs.Moments: 6 declarations
+Proofs.Supported: 59 declarations
+Proofs.Thresholds: 11 declarations
+Proofs.Trace: 16 declarations
+Proofs.Transfer: 8 declarations
+Proofs.Uniform: 26 declarations
+OK. Checked 728 declarations across 26 modules. Allowed: [propext, Classical.choice, Quot.sound].

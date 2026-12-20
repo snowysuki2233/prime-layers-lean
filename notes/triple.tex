@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec,amsmath,amssymb,graphicx,geometry,xcolor,fancyhdr,hyperref}
+\geometry{paperwidth=164mm,paperheight=235mm,left=14mm,right=14mm,top=16mm,bottom=16mm,headheight=16pt,headsep=9pt,footskip=24pt}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\newfontfamily\latin{Latin Modern Roman}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\definecolor{ink}{HTML}{162D42}\definecolor{jade}{HTML}{086F69}
+\definecolor{muted}{HTML}{536877}\definecolor{gold}{HTML}{B74A20}
+\definecolor{light}{HTML}{EAF5F2}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,pdftitle={三重对数与素数的倒数和},pdfauthor={小汤圆，ChatGPT 辅助}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{jade}\bfseries 研究草稿\enspace /\enspace 素数的倒数和}
+\fancyhead[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}2026/12/20}
+\fancyfoot[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}小汤圆提出问题\quad ChatGPT（小团子）协助推导与整理}
+\fancyfoot[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}\thepage\enspace / \enspace 7}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\sect}[2]{\pdfbookmark[1]{#2}{s#1}\noindent{\sffamily\bfseries\fontsize{17}{22}\selectfont\color{jade}#1\enspace\color{ink}#2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{jade}#1\par}\nobreak}
+\newcommand{\note}[1]{\par{\fontsize{9.6}{14.5}\selectfont\sffamily\color{muted}#1\par}}
+\newcommand{\hi}[1]{{\sffamily\bfseries\color{jade}#1}}
+\newcommand{\refa}{\href{https://arxiv.org/pdf/2612.15815\#page=2}{[1]}}
+\newcommand{\refb}{\href{https://arxiv.org/pdf/2004.04766}{[2]}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\strip}[1]{\par\noindent\begingroup\setlength{\fboxsep}{7pt}\colorbox{light}{\parbox{\dimexpr\linewidth-14pt\relax}{\centering\color{jade}$\displaystyle #1$}}\endgroup\par}
+\raggedbottom
+\begin{document}
+\color{ink}
+\fontsize{11}{17.3}\selectfont
+\setlength{\abovedisplayskip}{6.2pt}\setlength{\belowdisplayskip}{6.2pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\sect{01}{三重对数藏在哪些素数里？}
+取素数 $p$，把 $p-1$ 分解成素因子，只数有多少种，记作 $\omega(p-1)$。只要这个数是 $2$ 的非负整数次幂，就把 $1/p$ 加进来。例如
+\[
+  31-1=2\cdot3\cdot5,\qquad 211-1=2\cdot3\cdot5\cdot7.
+\]
+前者有 $3$ 种，跳过。后者有 $4$ 种，留下。整个规则只用到整除性。
+
+
+令 $\A=\{1,2,4,8,\ldots\}$，全文 $\log$ 表示自然对数。我们将证明
+\strip{S(x):=\sum_{\substack{p\le x\\\omega(p-1)\in\A}}\frac1p
+=\frac{\log\log\log x}{\log 2}+O(1).}
+\sub{先看每一层的面积}
+用 $T=\log\log x$ 衡量素数的大小。对任意整数 $k\ge1$，记
+\[
+ S_k(x)=\sum_{\substack{p\le x\\\omega(p-1)=k}}\frac1p,\qquad
+ I_k(T)=\int_0^T \frac{e^{-t}t^k}{k!}\dd t .
+\]
+关键是 $S_k(x)=I_k(T)+O(k^{-1/2})$，误差对 $x\ge e$ 一致。下面画的就是积分中的函数，每条曲线在 $t=k$ 处最高，总面积都等于 $1$。
+\par\smallskip
+\includegraphics[width=\linewidth]{gamma.pdf}
+\note{横轴为 $t$，纵轴为 $e^{-t}t^k/k!$。这是积分模型的精确曲线。向右移动截点 $T$，每经过一个峰，就逐渐收进大约一单位的面积。}
+\vfill
+\note{证明依据是 Hughes 2026/12/09 提交的预印本 \refa{} 定理 3，以及 Fouvry 和 Tenenbaum 的估计 \refb{}。本文是研究草稿，未用 Lean 验证。}
+\newpage
+\sect{02}{为什么多出一层对数？}
+先用第 1 页的逐层估计完成主结论。第 3 至 6 页给出该估计的证明。
+\sub{整条曲线的面积恰好为一}
+令 $g_k(t)=e^{-t}t^k/k!$。分部积分一次就把指数从 $k$ 降到 $k-1$，再重复这个过程就得到
+\[
+ \int_0^\infty g_k(t)\dd t
+ =\int_0^\infty g_{k-1}(t)\dd t
+ =\cdots=\int_0^\infty e^{-t}\dd t=1.
+\]
+所以 $I_k(T)$ 总在 $0$ 与 $1$ 之间。现在试着把它换成一个台阶，$k\le T$ 时算 $1$，$k>T$ 时算 $0$。我们需要控制总共算错了多少。
+\sub{已经经过的峰，还差多少？}
+对 $k\le T$，在尾部 $t/T\ge1$。因此
+\[
+ 1-I_k(T)\le\frac1T\int_0^\infty t g_k(t)\dd t=\frac{k+1}{T}.
+\]
+恰好 $t g_k(t)=(k+1)g_{k+1}(t)$。令 $m=\lfloor\log T/\log 2\rfloor$，则 $2^m\le T<2^{m+1}$。把上界沿 $1,2,4,\ldots,2^m$ 相加，得到
+\[
+ \sum_{j=0}^m \big(1-I_{2^j}(T)\big)
+ \le\frac1T\sum_{j=0}^m(2^j+1)\le4 .
+\]
+\sub{还没经过的峰，提前贡献了多少？}
+当 $k>T$ 时，由 $g_k(t)=(t/k)g_{k-1}(t)$，在 $[0,T]$ 上积分得
+\[
+ I_k(T)\le T/k,\qquad
+ \sum_{j>m}I_{2^j}(T)\le T\sum_{j>m}2^{-j}<2.
+\]
+最后，逐层估计的误差总和也有界，因为 $\sum_{j\ge0}2^{-j/2}$ 收敛。于是
+\strip{S(x)=m+1+O(1)=\frac{\log\log\log x}{\log 2}+O(1).}
+\note{本页取 $T\ge1$。系数 $1/\log 2$ 来自数一数 $T$ 以内有多少个 $2$ 的幂。}
+\newpage
+\sect{03}{把素数的倒数和写成积分}
+用 $z$ 给每一层做标记。记 $[z^k]$ 为取幂级数的 $k$ 次项系数。取 $t\ge0$，让 $y=\exp(e^t)$，于是 $t=\log\log y$。定义
+\[
+ A(t,z)=\frac1y\sum_{p\le y}(\log p)\, z^{\omega(p-1)},\qquad
+ a_k(t)=[z^k]A(t,z).
+\]
+\sub{需要的数论估计}
+存在整函数 $F$，满足 $F(1)=1$，使得在 $|z|\le1$ 上一致有
+\strip{A(t,z)=F(z)e^{(z-1)t}+R(t,z),\qquad |R(t,z)|\ll e^{-t/4}.}
+第 5 至 6 页从两篇论文推出它。这里 $U\ll V$ 表示 $|U|\le C V$，常数 $C$ 不依赖所讨论的变量。展开指数函数就能看出 $g_k$ 的来源。
+\[
+ E_t(z):=e^{(z-1)t}=\sum_{k\ge0}g_k(t)z^k.
+\]
+\sub{去掉对数权重}
+设 $B_k(y)=\sum_{p\le y,\,\omega(p-1)=k}\log p=y a_k(\log\log y)$。当 $k\ge1$ 时 $B_k(e)=0$，因为 $\omega(2-1)=0$。用 $1/(y\log y)$ 做分部求和，
+\[
+ S_k(x)=\frac{B_k(x)}{x\log x}
+ +\int_e^x B_k(y)\frac{\log y+1}{y^2(\log y)^2}\dd y .
+\]
+换元 $\dd t=\dd y/(y\log y)$，即得精确等式
+\[
+ S_k(x)=e^{-T}a_k(T)+\int_0^T(1+e^{-t})a_k(t)\dd t .
+\]
+\sub{把所有可积的误差留在一起}
+令 $r_k(t)=[z^k]R(t,z)$。从上式分离出主项，得到
+\[
+\begin{aligned}
+ S_k(x)&=[z^k]F(z)\int_0^T E_t(z)\dd t+D_k(T),\\
+ D_k(T)&=e^{-T}a_k(T)+\int_0^T\!\big(e^{-t}a_k(t)+r_k(t)\big)\dd t .
+\end{aligned}
+\]
+\note{下一步必须保留对 $k$ 的控制。如果每一层都只知道误差有界，把无穷多层加在一起时就会失去主项。}
+\newpage
+\sect{04}{为什么算术因子不改变面积？}
+\sub{先证明误差随层数快速衰减}
+在单位圆上 $|E_t(z)|\le1$，从而 $A(t,z)$ 有界。在 $|z|=2$ 上，用 $2^{\omega(n)}\le\tau(n)$，其中 $\tau(n)$ 为正因数个数，得到
+\[
+ |A(t,z)|\le\frac{\log y}{y}\sum_{n\le y}\tau(n)
+ \le \log y\sum_{d\le y}\frac1d\ll e^{2t}.
+\]
+又 $|E_t(z)|\le e^t$。对 $e^{-t}A$ 和 $R$ 分别在两个圆上用柯西系数估计，得
+\[
+ e^{-t}|a_k(t)|+|r_k(t)|
+ \ll \min\{e^{-t/4},\,2^{-k}e^{2t}\}
+ \le 2^{-k/10}e^{-t/40}.
+\]
+最后一步用 $\min(u,v)\le u^{9/10}v^{1/10}$。所以 $D_k(T)=O(2^{-k/10})$，且对固定 $k$，当 $T\to\infty$ 时 $D_k(T)$ 有极限。
+\sub{再把 $F(1)=1$ 用在积分里}
+写 $F(z)=1+(z-1)H(z)$。商函数 $H$ 在 $z=1$ 的奇点可去，因此是整函数。注意 $\partial_t E_t(z)=(z-1)E_t(z)$，直接积分便有
+\strip{S_k(x)=I_k(T)+[z^k]H(z)\big(E_T(z)-1\big)+D_k(T).}
+若 $H(z)=\sum_{j\ge0}h_jz^j$，则 $|h_j|\ll2^{-j}$。斯特林公式给出
+\[
+ \sup_{T\ge0}g_n(T)=e^{-n}n^n/n!\ll n^{-1/2}\qquad(n\ge1).
+\]
+在 $[z^k]H E_T=\sum_{j=0}^k h_jg_{k-j}(T)$ 中，$j\le k/2$ 的部分用上式，另一半用 $g_{k-j}\le1$ 和几何级数。于是整个系数为 $O(k^{-1/2})$，这就证明了第 1 页的逐层估计。
+\sub{一个更精确的结论}
+固定 $k$ 后让 $T\to\infty$，上述有限和趋于 $0$，而 $I_k(T)\to1$，故
+\[
+ \sum_{\omega(p-1)=k}\frac1p=1+O(2^{-k/10})\qquad(k\to\infty).
+\]
+\newpage
+\setlength{\parskip}{3.2pt}
+\fontsize{10.7}{16.2}\selectfont
+\sect{05}{从素数转到算术级数}
+固定 $|z|\le1$，取积性函数 $f(n)=z^{\omega(n)}$，约定 $f(1)=1$。令 $L=\log y$，取充分大的固定 $B\ge1$，并记
+\[
+ w=L^B,\qquad P=\prod_{q\le w}q,\qquad c_w=\prod_{q\le w}\frac{q}{q-1}.
+\]
+这里及下页的 $q$ 都遍历素数。由 Mertens 乘积定理，$c_w\ll\log w$。
+\sub{第一步\quad Hughes 的比较定理}
+在 \refa{} 定理 3 取 $a=1$、$\nu=-1$、$\eta=1/4$。因为 $|f|\le1$，令 $n$ 表示原定理求和变量减去 $1$，得到
+\[
+ y A(t,z)=c_w\sum_{\substack{1\le n\le y-1\\(n+1,P)=1}} f(n)
+   +O(yL^{-1/4}).
+\]
+这里用的是适用于一般积性函数的定理。文中另行算出的 $\Omega(p+2)$ 会重复计算素因子，不能直接代替本题的 $\omega(p-1)$。
+\sub{第二步\quad 展开互素条件}
+用 $\mu$ 表示莫比乌斯函数，$\varphi$ 表示欧拉函数。容斥给出
+\[
+ \sum_{\substack{n\le y-1\\(n+1,P)=1}} f(n)
+ =\sum_{d\mid P}\mu(d)\sum_{\substack{n\le y-1\\n\equiv-1\pmod d}} f(n).
+\]
+对 $d\le U=(y-1)^{1/3}$，由 \refb{} 定理 1.8 取 $D=K=1$，内层和可替换为
+\[
+ \frac1{\varphi(d)}\sum_{\substack{n\le y-1\\(n,d)=1}}f(n).
+\]
+所有替换的绝对误差之和为 $O_M(yL^{-M})$，$M$ 可任意固定。这里 $f$ 在素数上恒等于 $z$，满足该文定义 1.1，且 $U$ 在定理允许的范围内。
+\sub{第三步\quad 较大模数的总贡献}
+两个内层和的模分别至多为 $y/d$ 和 $y/\varphi(d)$。取 $\delta=1/\log w$，则
+\[
+ \sum_{\substack{d\mid P\\d>U}}\frac1{\varphi(d)}
+ \le U^{-\delta}\prod_{q\le w}\left(1+\frac{q^\delta}{q-1}\right)
+ \ll_M L^{-M}.
+\]
+因为 $q^\delta\le e$，乘积至多是 $\log w$ 的固定次幂，而 $U^{-\delta}$ 衰减更快。
+\newpage
+\fontsize{11}{17.3}\selectfont
+\setlength{\parskip}{4.2pt}
+\sect{06}{算出整函数，并验证归一化}
+令 $Y=y-1$，$B_1(d)=\prod_{q\mid d}(1-q^{-3/4})^{-1}$。第 5 页得到
+\[
+ yA(t,z)=c_w\sum_{d\mid P}\frac{\mu(d)}{\varphi(d)}
+ \sum_{\substack{n\le Y\\(n,d)=1}} z^{\omega(n)}+O(yL^{-1/4}).
+\]
+\sub{第四步\quad Selberg–Delange 估计}
+由 \refb{} 第 43 页式 (10.1) 下方的公式和第 42 页式 (9.27)，对 $|z|\le1$ 一致有
+\[
+ \sum_{\substack{n\le Y\\(n,d)=1}} z^{\omega(n)}
+ = Y(\log Y)^{z-1}\frac{J_d(z)}{\Gamma(z)}
+   +O\left(\frac{YB_1(d)}{\log Y}\right),
+\]
+\[
+ J_d(z)=\prod_{q\nmid d}\left(1+\frac z{q-1}\right)\left(1-\frac1q\right)^z
+ \prod_{q\mid d}\left(1-\frac1q\right)^z .
+\]
+对误差求和时，$B_1(q)=1+O(q^{-3/4})$，故
+\[
+ c_w\sum_{d\mid P}\frac{B_1(d)}{\varphi(d)}
+ =c_w\prod_{q\le w}\left(1+\frac{B_1(q)}{q-1}\right)
+ \ll(\log w)^2 .
+\]
+所以除以 $y$ 后，总误差 $O((\log w)^2/L)$ 可并入 $O(L^{-1/4})$。
+\sub{第五步\quad 合并每个素数的因子}
+对 $q\le w$，把 $q\nmid d$ 与 $q\mid d$ 两种情况相加，再乘上 $c_w$ 中对应的因子，得到
+\[
+ \frac q{q-1}\left(1-\frac1q\right)^z
+ \left(1+\frac z{q-1}-\frac1{q-1}\right)
+ =\left(1-\frac1q\right)^{z-1}\left(1+\frac{z-1}{q-1}\right).
+\]
+对 $q>w$，原因子与右端均为 $1+O(q^{-2})$，统一替换的总误差为 $O(1/w)$。又 $Y(\log Y)^{z-1}/y=e^{(z-1)t}+O(1/y)$，故所求整函数为
+\strip{F(z)=\frac1{\Gamma(z)}\prod_{q}
+ \left(1-\frac1q\right)^{z-1}\left(1+\frac{z-1}{q-1}\right).}
+乘积在任意紧集上一致收敛，$1/\Gamma$ 是整函数。在 $z=1$ 处每个因子都等于 $1$。这就完成了第 3 页所需的估计。
+\newpage
+\fontsize{10.7}{16.2}\selectfont
+\setlength{\parskip}{3.2pt}
+\sect{07}{减去三重对数，还会剩下什么？}
+第 4 页给出 $S_k(x)-I_k(T)=O(k^{-1/2})$，且对固定 $k$，这个差有极限。在 $k=2^j$ 上误差绝对可和，可以逐项取极限。故存在常数 $C$ 使
+\[
+  S(x)=C+\sum_{j\ge0} I_{2^j}(T)+o(1).
+\]
+\centerline{\includegraphics[width=.92\linewidth]{stairs.pdf}}
+\note{横轴为 $\log T/\log 2$。绿色实线为积分和 $\sum_{j\ge0} I_{2^j}(T)$，虚线为 $\log T/\log 2$。}
+\sub{把截点放在相邻两个峰之间}
+固定 $1<a<2$，令 $T=a\,2^m$。对固定整数 $r$，取 $k=2^{m+r}$。因为
+\[
+ \int_0^\infty (t-k-1)^2g_k(t)\dd t=k+1,
+\]
+且 $|T-k-1|/k\to |a2^{-r}-1|\ne0$，截点另一侧的面积至多为 $(k+1)/(T-k-1)^2\to0$。故 $m\to\infty$ 时，$r\le0$ 对应 $I_k(T)\to1$，$r\ge1$ 对应 $I_k(T)\to0$。
+由第 2 页的两个不等式，每个 $r$ 对应的台阶近似误差均为 $O(2^{-|r|})$。取 $r<-m$ 时误差为零，逐项取极限可得 $\sum_j I_{2^j}(T)=m+1+o(1)$。于是沿上述序列，
+\strip{S(x)-\frac{\log\log\log x}{\log 2}\longrightarrow C+1-\frac{\log a}{\log 2}.}
+不同的 $a$ 给出不同的极限。这表明主项后的有界余项确实会振荡。
+\vfill
+\sub{参考文献}
+\note{\href{https://arxiv.org/abs/2612.15815}{[1] Scott D. Hughes. Two-point Chowla and multiplicative functions at shifted primes. arXiv:2612.15815v1}，第 2 页定理 3，2026/12/09 预印本。}
+\note{\href{https://arxiv.org/abs/2004.04766}{[2] Étienne Fouvry \& Gérald Tenenbaum. Multiplicative functions in large arithmetic progressions and applications. arXiv:2004.04766v4}，第 8、42、43 页。}
+\end{document}

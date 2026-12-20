@@ -1,0 +1,197 @@
+Layers.Bridge.ten_and_above (input : ∀ (K : ℕ), 8 ≤ K → Nonempty (Layers.Bridge.AnalyticInputs K)) (k : ℕ)
+  (hk : 10 ≤ k) : (Layers.Counting.layer k).Infinite
+Layers.Bridge.AnalyticInputs.mk {K : ℕ} (b c : ℝ) (hc : 0 < c)
+  (lower : ∀ᶠ (x : ℝ) in Filter.atTop, c * (x / Real.log x) ≤ Layers.Bridge.mainMass K b x) (D : ℝ → Finset ℕ)
+  (μ : MeasureTheory.Measure ℝ) (w T : ℝ → ℕ → ℝ → ℂ) (A B C M W : ℝ) (hB : 0 ≤ B) (hC : 0 ≤ C) (hW : 0 ≤ W)
+  (count : ∀ᶠ (x : ℝ) in Filter.atTop, ↑(D x).card ≤ M * Real.log x)
+  (boxes :
+    ∀ᶠ (x : ℝ) in Filter.atTop,
+      ∀ d ∈ D x,
+        MeasureTheory.Integrable (w x d) μ ∧
+          MeasureTheory.Integrable (fun t => w x d t * T x d t) μ ∧
+            ∫ (t : ℝ), ‖w x d t‖ ∂μ ≤ W * Real.log (Real.log x) ∧
+              ∀ᵐ (t : ℝ) ∂μ, w x d t ≠ 0 → Layers.Sparse.CofactorExpansion x A B C (T x d t))
+  (residual :
+    (fun x =>
+        ↑(Layers.Bridge.primeMass K x - Layers.Bridge.mainMass K b x) -
+          ∑ d ∈ D x, ∫ (t : ℝ), w x d t * T x d t ∂μ) =o[Filter.atTop]
+      fun x => x / Real.log x) :
+  Layers.Bridge.AnalyticInputs K
+Layers.Bridge.fixed_bands_count {K : ℕ} (a : Layers.Bridge.AnalyticInputs K) :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    a.c / 2 / 4 * (x / Real.log x ^ 2) ≤ ↑(Finset.filter Nat.Prime (Layers.Bridge.sample K x)).card
+Layers.Thresholds.paper_153 (K : ℕ) (h : 151 ≤ K) :
+  Layers.Thresholds.Paper K (1 / 5) (1999 / 10000) (101 / 100) 1 (202 / 100) (1405 / 100) 16
+Layers.Thresholds.upstream_obstruction {θ κ C D : ℝ} (ht : 0 < θ) (hk : 0 < κ) (hgap : 2 * θ + 3 * κ < 1) (hc : 0 ≤ C)
+  (hd : 0 < D) : ¬max 1 ⌈(2 * (2 * D + 2 + 2 * C + 1) + 2) / κ⌉₊ ≤ 8
+Layers.Actual.actual_u3 (K : ℕ) (ν : ℤ) {v T₀ ηm ψm ε : ℝ} (hv : 0 < v) (hT : 0 ≤ T₀) (he : 0 < ε) :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    ∀ (X : Dirty.Data) (k : Dirty.Kern) (A B T L A₀ : ℝ) (S : Finset (RootDecomp479.PathV X (Layers.Paths.R x))),
+      X.K = K →
+        X.J = Layers.Paths.J x →
+          0 < A →
+            0 < k.Y →
+              k.Y ≤ Layers.Paths.budget (↑K) x →
+                0 ≤ k.d0 →
+                  k.d0 ≤ Layers.Paths.budget (↑K) x ^ X.J →
+                    (∀ (i : Fin X.K), ∀ q ∈ X.band i, ↑q ≤ Layers.Paths.budget 1 x) →
+                      (∀ (i : Fin X.K), v ≤ Dirty.Vb X i) →
+                        k.cmp = Dirty.cmpM1 L A₀ k.Y →
+                          (∀ (t : ℝ), |k.η t| ≤ ηm) →
+                            (∀ (t : ℝ), |k.ψ1 t| ≤ ψm) →
+                              (∀ (t : ℝ), T₀ < |t| → k.ψ1 t = 0) →
+                                (∀ p ∈ S,
+                                    p ∈ RootDecomp479.closedPaths X ν T (Layers.Paths.R x) ∧
+                                      RootDecomp479.pathW X k (Layers.Paths.R x) p ≠ 0 ∧
+                                        (RootDecomp479.Vset X k ν A B (Layers.Paths.R x) p).Nonempty) →
+                                  Reg.C (Dirty.setup X) ^ 2 * ∑ p ∈ S, ‖RootDecomp479.pathW X k (Layers.Paths.R x) p‖ ≤
+                                      x ^ ε ∧
+                                    ∀ p ∈ S,
+                                      ↑(RootDecomp479.modulus (RootDecomp479.primesOf X (Layers.Paths.R x) p)) ≤ x ^ ε
+Layers.Transfer.trace_decay (K : ℕ) (ν : ℤ) {v T₀ ηm ψm : ℝ} (M : ℝ) (hk : 8 ≤ K) (hv : 0 < v) (hT : 0 ≤ T₀)
+  (hM : 0 ≤ M) :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    ∀ (X : Dirty.Data) (k : Dirty.Kern) (A B T : ℝ) (Xf : ℝ → ℝ → ℝ → Dirty.Data),
+      X.K = K →
+        X.J = Layers.Paths.J x →
+          0 < A →
+            0 < B →
+              0 < k.Y →
+                k.Y ≤ Layers.Paths.budget (↑K) x →
+                  0 ≤ k.d0 →
+                    k.d0 ≤ Layers.Paths.budget (↑K) x ^ X.J →
+                      (∀ (i : Fin X.K), ∀ q ∈ X.band i, ↑q ≤ Layers.Paths.budget 1 x) →
+                        (∀ (i : Fin X.K), v ≤ Dirty.Vb X i) →
+                          k.cmp = Dirty.cmpM1 (Real.log x) 5 k.Y →
+                            (∀ (t : ℝ), |k.η t| ≤ ηm) →
+                              (∀ (t : ℝ), |k.ψ1 t| ≤ ψm) →
+                                (∀ (t : ℝ), T₀ < |t| → k.ψ1 t = 0) →
+                                  EngineRoot.momentA X k (Real.log x) 5 ν A B (Layers.Paths.R x) =
+                                      ↑(Reg.C (Dirty.setup X) ^ 2) *
+                                        ∑ p ∈ RootDecomp479.closedPaths X ν T (Layers.Paths.R x),
+                                          RootDecomp479.pathW X k (Layers.Paths.R x) p *
+                                            ↑(RootDecomp479.Ncount X k ν A B (Layers.Paths.R x) p) →
+                                    ∫ (q : ℝ × ℝ × ℝ) in EngineRoot.rootBox,
+                                          EngineRoot.sumG (Xf q.1 q.2.1 q.2.2) k (Layers.Paths.R x) =
+                                        Reg.C (Dirty.setup X) ^ 2 *
+                                          ∑ p ∈ RootDecomp479.closedPaths X ν T (Layers.Paths.R x) with
+                                            (RootDecomp479.Coherent X (Layers.Paths.R x)) p,
+                                            ((RootDecomp479.pathW X k (Layers.Paths.R x) p).re *
+                                                ∏ u ∈ RootDecomp479.sitesOf X (Layers.Paths.R x) p,
+                                                  (↑(Dirty.val u) + 1)⁻¹) *
+                                              (MeasureTheory.volume
+                                                  (RootDecomp479.Vset X k ν A B (Layers.Paths.R x) p)).toReal →
+                                      (∀ p ∈ RootDecomp479.closedPaths X ν T (Layers.Paths.R x),
+                                          RootDecomp479.Coherent X (Layers.Paths.R x) p →
+                                            RootDecomp479.pathW X k (Layers.Paths.R x) p ≠ 0 →
+                                              (RootDecomp479.Vset X k ν A B (Layers.Paths.R x) p).Nonempty →
+                                                ↑(RootDecomp479.modulus
+                                                        (RootDecomp479.primesOf X (Layers.Paths.R x) p)) ≤
+                                                    x ^ (1 / 72000) →
+                                                  |↑(RootDecomp479.Ncount X k ν A B (Layers.Paths.R x) p) -
+                                                        RootDecomp479.mainN X k ν A B (Layers.Paths.R x) p| ≤
+                                                    A * B * x ^ (-(1 / 3700))) →
+                                        (∀ q ∈ EngineRoot.rootBox,
+                                            ‖EngineRoot.sumG (Xf q.1 q.2.1 q.2.2) k (Layers.Paths.R x)‖ ≤
+                                              Layers.Transfer.rhs K M x ^ (2 * Layers.Paths.R x)) →
+                                          ‖EngineRoot.momentA X k (Real.log x) 5 ν A B (Layers.Paths.R x)‖ ≤
+                                            (1 + MeasureTheory.volume.real EngineRoot.rootBox / (Real.pi ^ 2 / 6)) *
+                                                (A * B) *
+                                              Real.log x ^ (-(2 * ↑(Layers.Paths.R x) * (16 / 5)))
+Layers.Endpoint.boxes_decay.{u_1, u_2, u_3, u_4, u_5} {B : Type u_1} {ι : Type u_2} {I : Type u_3} {J : Type u_4}
+  {U : Type u_5} [Fintype B] (H : ℝ) :
+  ∀ᶠ (L : ℝ) in Filter.atTop,
+    ∀ (s : B → Finset ι) (p : ι → ℝ) (k : ℕ) (D : Finset ℕ) (Mset : Finset I) (Nset : Finset J) (m α : I → ℝ)
+      (β : J → ℝ) (f : ℕ → (B → Finset ι) → I → J → ℝ) (V : ℕ → Finset U) (a b c q : ℕ → U → ℝ) (R : ℕ)
+      (K C M N Y T : ℝ),
+      R = ⌈L ^ (97 / 100)⌉₊ →
+        0 < K →
+          0 < C →
+            0 < M →
+              0 < N →
+                0 < Y →
+                  0 < T →
+                    D.Nonempty →
+                      ↑D.card ≤ K * L →
+                        (∀ (i : B), ∀ q ∈ s i, 0 < p q) →
+                          (∀ (i : B), 0 < ∑ q ∈ s i, (p q)⁻¹) →
+                            (∀ i ∈ Mset, M ≤ m i ∧ m i ≤ 2 * M) →
+                              ∑ i ∈ Mset, α i ^ 2 ≤ K * M * L ^ (-199 / 200) →
+                                ∑ j ∈ Nset, β j ^ 2 ≤ K * N * L ^ (201 / 200) →
+                                  (∀ n ∈ D,
+                                      ∀ g ∈ Layers.Endpoint.registers s k,
+                                        ∀ i ∈ Mset, ∀ j ∈ Nset, |f n g i j| ≤ |α i| * |β j|) →
+                                    (∀ n ∈ D,
+                                        ∀ g ∈ Layers.Endpoint.registers s k,
+                                          ∀ i ∈ Mset,
+                                            ∀ j ∈ Nset,
+                                              f n g i j ≠ 0 →
+                                                Layers.Endpoint.scale n * Y * M ≤
+                                                    Layers.Endpoint.registerProduct p g * m i ∧
+                                                  Layers.Endpoint.registerProduct p g * m i ≤
+                                                    16 * (Layers.Endpoint.scale n * Y) * M) →
+                                      (∀ n ∈ D, ∀ i ∈ V n, 0 ≤ a n i ∧ 0 ≤ b n i ∧ 0 ≤ c n i) →
+                                        (∀ n ∈ D,
+                                            ∀ i ∈ V n,
+                                              q n i ≤
+                                                a n i ^ (1 / 2) * b n i ^ ((↑R - 1) / (2 * ↑R)) *
+                                                  c n i ^ (1 / (2 * ↑R))) →
+                                          (∀ n ∈ D, ∑ i ∈ V n, a n i ≤ C * ∑ i ∈ V n, b n i) →
+                                            (∀ n ∈ D, ∑ i ∈ V n, b n i ≤ Layers.Endpoint.energy s p k Mset Nset f n) →
+                                              (∀ n ∈ D, ∑ i ∈ V n, c n i ≤ Layers.Endpoint.scale n * T) →
+                                                T ≤
+                                                    K * (M * N * Y) * Real.exp (H * L ^ (96 / 100)) *
+                                                      L ^ (2 - 2 * ↑R * (16 / 5)) →
+                                                  ∑ n ∈ D, (∑ i ∈ V n, q n i) / Layers.Endpoint.scale n ≤
+                                                    96 * K ^ 2 * C ^ (1 / 2) * Real.exp 1 * (M * N * Y) *
+                                                      L ^ (-319 / 100)
+def Layers.Sparse.CofactorExpansion : ℝ → ℝ → ℝ → ℝ → ℂ → Prop :=
+fun x A B C z =>
+  ∃ J Y H γ S,
+    z = ∑ j ∈ J, ∑ h ∈ H j, γ j h * S j h ∧
+      ↑J.card ≤ C * Real.log x ^ (1 / 100) ∧
+        (∀ j ∈ J, 0 < Y j ∧ Y j ≤ Real.exp (A * Real.log x ^ (1 / 100))) ∧
+          (∀ j ∈ J, ∀ h ∈ H j, ‖γ j h‖ ≤ 1) ∧
+            (∀ j ∈ J, ∀ h ∈ H j, γ j h ≠ 0 → ∃ q, Nat.Prime q ∧ h = 2 * ↑q) ∧
+              (∀ j ∈ J, ∀ h ∈ H j, S j h ≠ 0 → ↑h ≤ 5 * x / Y j) ∧
+                ∀ j ∈ J, ∑ h ∈ H j, ‖S j h‖ ^ 2 ≤ B * (x * Y j) * Real.log x ^ (-319 / 100)
+'Layers.Thresholds.paper_463' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Thresholds.paper_153' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Thresholds.lower_for_paper_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Thresholds.upstream_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Thresholds.seven_falls_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Grid.card_det_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Grid.card_paths_of_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Paths.u3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Domain.closed_comparison_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Supported.weighted_trace_subpower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Actual.supported_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Actual.actual_u3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Trace.moment_subpower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Moments.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Moments.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Transfer.trace_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Endpoint.windows_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Endpoint.register_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Endpoint.boxes_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Sparse.typeII_littleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Powers.eventually_prime_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Counting.count_by_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Counting.infinite_squarefree_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Bridge.discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Bridge.fixed_bands_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Bridge.layer_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Bridge.ten_and_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+Layers.Uniform.loglog_count (K : ℕ) (c : ℝ) (hc : 0 < c)
+  (hmass :
+    ∀ᶠ (x : ℝ) in Filter.atTop,
+      ∀ (T : Finset ℕ),
+        T.card = K →
+          (∀ i ∈ T, 2 * (16 ^ i * Real.log x ^ (1 / 200)) ≤ Real.log x ^ (1 / 100)) →
+            c * (x / Real.log x) ≤ ∑ n ∈ Layers.Uniform.candidates x T, ArithmeticFunction.vonMangoldt n) :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    (Layers.Uniform.gain * Real.log (Real.log x)) ^ K / ↑K.factorial * (c / 4 * (x / Real.log x ^ 2)) ≤
+      ↑(Layers.Uniform.squarefreePrimes K x).card
+'Layers.Uniform.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Uniform.admissible_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Uniform.loglog_count' depends on axioms: [propext, Classical.choice, Quot.sound]

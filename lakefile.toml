@@ -1,0 +1,12 @@
+name = "prime_layers"
+version = "0.1.0"
+defaultTargets = ["Layers"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Layers"
+roots = ["Layers", "CountDefs", "DirtyDefs", "DirtyGen", "EngineDefs", "PathMassProof513", "RegDefs", "RootDecompDefs479", "RootDefs", "RootPathMass479", "Proofs.ActualPaths", "Proofs.Bridge", "Proofs.Counting", "Proofs.Domain", "Proofs.Endpoint", "Proofs.EndpointBudget", "Proofs.Grid", "Proofs.Moments", "Proofs.Paths", "Proofs.Powers", "Proofs.Sparse", "Proofs.Supported", "Proofs.Thresholds", "Proofs.Trace", "Proofs.Transfer", "Proofs.Uniform", "Proofs.Weights"]
