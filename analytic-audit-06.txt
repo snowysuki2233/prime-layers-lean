@@ -1,0 +1,47 @@
+固定层素数问题 · 0.6 版解析估计核验摘录
+Lean 4.35.0，Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+这份记录覆盖无零定理与新解析估计。第十层定理的总核验另行记录。
+KhaleZF 保留旧工程的完整陈述。这里不证明完整的 FordHurwitz。
+下方 mellin 的参数 SWIK 在旧工程中由 Layers.Final.swik 给出。
+
+1. 上游导出文件的 con-ron 检查
+con-ron: check done: 202142/202142 t=752.457s (check 596.478s)
+con-ron: done: parse 108.358s, install 47.621s, check 596.478s, 2 workers t=752.459s
+con-ron: accepted 204583 declarations (--verified)
+
+2. 使用 Lean 内核重验，检查依赖并重新导入
+Lean kernel replaying 37773 fresh declarations
+Lean kernel accepted LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf
+LFunction_ne_zero_of_half_lt_re has 207742 dependencies incl. self; axioms [Quot.sound, Classical.choice, propext]
+Wrote 37773 checked declarations to 16 modules
+'testGRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+3. AuditAnalytic.lean 完整输出
+def Layers.VK.Nonvanishing : Prop :=
+∀ (q : ℕ) [inst : NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),
+  1 / 2 < s.re → χ ≠ 1 ∨ s ≠ 1 → DirichletCharacter.LFunction χ s ≠ 0
+theorem Layers.VK.nonvanishing : Layers.VK.Nonvanishing :=
+LFunction_ne_zero_of_half_lt_re
+def ArcsMS.KhaleZF : Prop :=
+∀ (q : ℕ) [inst : NeZero q] (χ : DirichletCharacter ℂ q),
+  3 ≤ q →
+    ∀ (σ t : ℝ),
+      10 ≤ |t| →
+        1 - 1 / (10.5 * Real.log ↑q + 61.5 * Real.log |t| ^ (2 / 3) * Real.log (Real.log |t|) ^ (1 / 3)) ≤ σ →
+          DirichletCharacter.LFunction χ (↑σ + ↑t * Complex.I) ≠ 0
+theorem Layers.Closed.khale : ArcsMS.KhaleZF :=
+Layers.VK.khale Layers.VK.nonvanishing
+theorem Layers.Closed.zbody : ArcsZS.ZBody :=
+Layers.VK.zbody Layers.Closed.strip
+theorem Layers.Closed.mobius : ArcsMS.MuPNT :=
+Layers.VK.mu_of_strip Layers.VK.nonvanishing Layers.Closed.strip
+theorem Layers.Closed.mellin : ArcsMS.SWIK → ArcsMS.MellinBody :=
+fun sw => Layers.VK.mellin_of_strip Layers.VK.nonvanishing Layers.Closed.strip sw
+'Layers.VK.nonvanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.khale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.zbody' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.mobius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.mellin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Rows.recombine' depends on axioms: [propext, Classical.choice, Quot.sound]

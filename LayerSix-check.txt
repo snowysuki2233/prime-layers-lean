@@ -1,0 +1,13 @@
+theorem Layers.Closed.ten : {p | Nat.Prime p ∧ (p - 1).primeFactors.card = 10 ∧ Squarefree (p - 1)}.Infinite :=
+Layers.Closed.all_layers 10 le_rfl
+theorem Layers.Closed.all_layers : ∀ (k : ℕ),
+  10 ≤ k → {p | Nat.Prime p ∧ (p - 1).primeFactors.card = k ∧ Squarefree (p - 1)}.Infinite :=
+fun k hk => Layers.Reduced.all_of_nonvanishing Layers.VK.nonvanishing k hk
+theorem Layers.Closed.unbounded : ∀ (k : ℕ),
+  10 ≤ k → ∀ (N : ℕ), ∃ p, N < p ∧ Nat.Prime p ∧ (p - 1).primeFactors.card = k ∧ Squarefree (p - 1) :=
+fun k hk N =>
+  Exists.casesOn (Set.Infinite.exists_gt (Layers.Closed.all_layers k hk) N) fun p h =>
+    And.casesOn h fun hp hn => Exists.intro p ⟨hn, hp⟩
+'Layers.Closed.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.all_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.Closed.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
